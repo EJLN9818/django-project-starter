@@ -17,7 +17,7 @@ BASE_DATA = {
     "database": "postgresql",
     "postgres_db": "demo_project",
     "postgres_user": "demo_project",
-    "django_version": "5.2.18",
+    "django_version": "6.1.4",
     "python_version": "3.13",
     "include_precommit": True,
     "init_git": False,
@@ -100,6 +100,26 @@ def test_postgresql_configuration(copier_copy):
     assert "POSTGRES_DB=demo_project" in env_example
     assert "POSTGRES_PASSWORD=change-me" in env_example
     assert "DB_HOST=localhost" in env_example
+
+
+@requires_copier
+def test_security_headers_and_cookie_hardening(copier_copy):
+    """Security headers are always on; secure cookies are production-only."""
+    dest = copier_copy(BASE_DATA)
+
+    settings = (dest / "backend/demo_project/settings.py").read_text()
+    assert 'X_FRAME_OPTIONS = "DENY"' in settings
+    assert 'SECURE_REFERRER_POLICY = "same-origin"' in settings
+    assert "SECURE_CONTENT_TYPE_NOSNIFF = True" in settings
+
+    # Transport cookie flags must be gated on DEBUG=False so local HTTP
+    # development keeps working.
+    gated_block = (
+        "if not DEBUG:\n"
+        "    SESSION_COOKIE_SECURE = True\n"
+        "    CSRF_COOKIE_SECURE = True\n"
+    )
+    assert gated_block in settings
 
 
 @requires_copier
