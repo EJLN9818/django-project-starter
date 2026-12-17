@@ -12,7 +12,7 @@ PyPI; `origin` is only the source repository.
 
 ## Features
 
-- **Django 5.2 LTS** with `django-extensions` and `django-environ`.
+- **Django 6.1** with `django-extensions` and `django-environ`.
 - **PostgreSQL or SQLite**, selected interactively.
 - **Docker ready**: production-like `Dockerfile` with Gunicorn and a
   development `Dockerfile.dev` with `runserver`, test tools and bind-mounted
@@ -22,6 +22,8 @@ PyPI; `origin` is only the source repository.
 - **Non-root containers** with a fixed UID/GID.
 - **WhiteNoise** serves static files without an extra nginx container.
 - **Strong `SECRET_KEY` guard** when `DEBUG=False`.
+- **Production hardening**: `X-Frame-Options: DENY`, `nosniff`, referrer
+  policy and secure session/CSRF cookies when `DEBUG=False`.
 - **Line endings normalized** with `.gitattributes` (safe on Windows clones).
 - **Environment management**: `.env.example` plus `.gitignore`; secrets stay out
   of committed files.
